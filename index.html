@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Muswil PW Persistri Jawa Barat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        persistri: {
+                            50: '#f3f7f4',
+                            100: '#e2ebe5',
+                            200: '#c5d8cc',
+                            500: '#3f7358',
+                            600: '#2f5c45',
+                            700: '#244735',
+                            800: '#1f3d2d',
+                            900: '#152a1e',
+                        },
+                        gold: {
+                            300: '#e6d39c',
+                            400: '#d4af37',
+                            500: '#b89428',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #e9eee9; color: #2b352f; transition: font-size 0.2s ease; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8e3; }
+        ::-webkit-scrollbar-thumb { background: #a8b9ae; border-radius: 10px; }
+        /* Highlight Sidebar & Navigasi Lebih Kontras */
+        .tab-active {
+            color: #ffffff !important;
+            background: linear-gradient(90deg, #1f3d2d 0%, #274d38 100%) !important;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(21, 42, 30, 0.22);
+        }
+        @media (min-width: 768px) {
+            .tab-active {
+                border-left: 4px solid #d4af37;
+                border-right: none;
+                border-radius: 0.75rem;
+                margin-left: 0.5rem;
+                margin-right: 0.5rem;
+            }
+        }
+        .floating-nav-pill .tab-active {
+            background-color: #1f3d2d !important;
+            color: #e6d39c !important;
+            border-radius: 9999px;
+            border-left: none;
+            margin: 0;
+        }
+        /* Pemisah Shadow & Border Antar Kolom/Kartu di Semua Halaman */
+        main section .bg-white {
+            border-color: #cdd8d1 !important;
+            box-shadow: 0 6px 18px -4px rgba(31, 61, 45, 0.10), 0 2px 6px -1px rgba(31, 61, 45, 0.06) !important;
+        }
+        main section table th {
+            border-bottom: 2px solid #9eb5a6;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            color: #152a1e;
+        }
+        main section table td {
+            border-bottom: 1px solid #d5dfd8;
+        }
+        /* Variasi Warna Kolom Lebih Tegas namun Tetap Teduh di Tabel Data PD */
+        .col-pd { background-color: #dcebe2; }
+        .col-ketua { background-color: #dfeaf2; }
+        .col-pc { background-color: #d8ecf0; }
+        .col-anggota { background-color: #e4eedb; }
+        .col-iuran { background-color: #f4ebd3; }
+        .col-sk { background-color: #eae0f0; }
+        .col-aksi { background-color: #e6e8ea; }
+        thead .col-pd { background-color: #c5dfd0 !important; }
+        thead .col-ketua { background-color: #c7dceb !important; }
+        thead .col-pc { background-color: #bedee6 !important; }
+        thead .col-anggota { background-color: #d0e2c2 !important; }
+        thead .col-iuran { background-color: #ebd9ad !important; }
+        thead .col-sk { background-color: #d8c7e4 !important; }
+        thead .col-aksi { background-color: #d3d7db !important; }
+        main section table tbody tr:hover td {
+            filter: brightness(0.95);
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #ffffff; }
+            main { padding: 0 !important; max-width: 100% !important; }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="no-print fixed top-4 right-4 z-[80] hidden transform transition-all duration-300 bg-persistri-900 text-white px-5 py-3 rounded-xl shadow-xl border border-gold-400/40 flex items-center gap-3 max-w-sm">
+        <i data-lucide="check-circle" class="w-5 h-5 text-gold-400 shrink-0"></i>
+        <p id="toast-message" class="text-sm font-medium"></p>
+    </div>
+
+    <!-- Modal CRUD Dinamis (Tambah / Edit Data) -->
+    <div id="modal-crud" class="no-print fixed inset-0 z-[75] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-persistri-800 text-white flex items-center justify-between">
+                <h3 id="crud-title" class="font-bold text-sm">Tambah / Edit Data</h3>
+                <button onclick="closeCrudModal()" class="p-1 rounded-lg hover:bg-persistri-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="crud-form" class="p-5 space-y-3.5 text-sm"></form>
+        </div>
+    </div>
+
+    <!-- Modal Preview Dokumen -->
+    <div id="modal-preview" class="no-print fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-persistri-800 text-white flex items-center justify-between">
+                <div>
+                    <h3 id="preview-title" class="font-bold text-base">Pratinjau Dokumen</h3>
+                    <p class="text-xs text-persistri-100">PW Persistri Jawa Barat • Format Siap Cetak / Unduh</p>
+                </div>
+                <button onclick="closePreview()" class="p-1.5 rounded-lg hover:bg-persistri-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="preview-content" class="p-6 overflow-y-auto flex-1 text-sm space-y-4 bg-slate-50"></div>
+            <div class="px-6 py-3 bg-white border-t border-slate-200 flex flex-wrap justify-end gap-2">
+                <button onclick="exportToWord()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4"></i> Unduh DOCX
+                </button>
+                <button onclick="exportToExcel()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                    <i data-lucide="sheet" class="w-4 h-4"></i> Unduh XLSX
+                </button>
+                <button onclick="exportToPDF()" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Cetak / PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Asisten AI Generatif -->
+    <div id="modal-ai" class="no-print fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-gold-400/50">
+            <div class="px-5 py-4 bg-gradient-to-r from-persistri-800 to-persistri-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-gold-400 text-persistri-900 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm">Asisten AI Muswil</h3>
+                        <p class="text-[11px] text-persistri-100">Terkoneksi ke Data PD, LPJ & Sidang</p>
+                    </div>
+                </div>
+                <button onclick="toggleAIModal()" class="p-1.5 rounded-lg hover:bg-persistri-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="ai-chat-history" class="p-4 overflow-y-auto flex-1 space-y-3 bg-slate-50 min-h-[240px]">
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-xs leading-relaxed text-slate-700 shadow-sm">
+                    <span class="font-bold text-persistri-700 block mb-1">Asisten AI PW Persistri Jabar</span>
+                    Assalamu'alaikum! Saya terhubung langsung dengan data terbaru yang Anda edit di aplikasi ini. Silakan minta ringkasan LPJ, analisis PD, atau draf tanggapan/rekomendasi sidang.
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="askQuickAI('Rangkum capaian LPJ semua bidang dan keuangan saat ini')" class="text-[11px] bg-persistri-50 text-persistri-800 border border-persistri-200 px-2.5 py-1 rounded-full hover:bg-persistri-100">Rangkum LPJ</button>
+                    <button onclick="askQuickAI('Analisis data PD mana saja yang perlu perhatian khusus terkait SK')" class="text-[11px] bg-persistri-50 text-persistri-800 border border-persistri-200 px-2.5 py-1 rounded-full hover:bg-persistri-100">Analisis Data PD</button>
+                    <button onclick="askQuickAI('Buatkan draf usulan program bidang Pendidikan yang singkat dan jelas')" class="text-[11px] bg-persistri-50 text-persistri-800 border border-persistri-200 px-2.5 py-1 rounded-full hover:bg-persistri-100">Draf Usulan</button>
+                </div>
+            </div>
+            <form onsubmit="handleAISubmit(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+                <input type="text" id="ai-input" placeholder="Tanyakan tentang data LPJ, PD, atau sidang..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-persistri-500">
+                <button type="submit" class="bg-persistri-700 hover:bg-persistri-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i> Kirim
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigasi Mengambang (Desktop) -->
+    <aside class="no-print hidden md:flex flex-col w-64 bg-white border-r border-slate-200 sticky top-0 h-screen z-40 shadow-sm shrink-0">
+        <div class="p-5 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-persistri-800 border-2 border-gold-400 flex items-center justify-center shadow-md shrink-0">
+                    <svg class="w-7 h-7 text-gold-400" viewBox="0 0 100 100" fill="none">
+                        <polygon points="50,5 62,25 85,20 75,40 95,55 72,62 78,85 55,75 45,95 35,75 12,82 22,60 5,45 28,38 22,15 45,25" fill="currentColor" stroke="#14532d" stroke-width="2"/>
+                        <circle cx="50" cy="50" r="18" fill="#14532d" stroke="currentColor" stroke-width="3"/>
+                        <text x="50" y="55" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#fde047" text-anchor="middle">PI</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-persistri-900 leading-tight text-sm">E-Muswil</h1>
+                    <p class="text-[11px] font-semibold text-persistri-700">PW Persistri Jabar</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex-1 py-3 flex flex-col gap-1 overflow-y-auto">
+            <button onclick="switchTab('beranda')" id="nav-desk-beranda" class="tab-active flex items-center gap-3 px-5 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition text-left">
+                <i data-lucide="home" class="w-4 h-4"></i> Beranda & Kuorum
+            </button>
+            <button onclick="switchTab('kesekretariatan')" id="nav-desk-kesekretariatan" class="flex items-center gap-3 px-5 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition text-left">
+                <i data-lucide="map-pin" class="w-4 h-4"></i> Data PD & PC
+            </button>
+            <button onclick="switchTab('lpj')" id="nav-desk-lpj" class="flex items-center gap-3 px-5 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition text-left">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i> LPJ & Keuangan
+            </button>
+            <button onclick="switchTab('sidang')" id="nav-desk-sidang" class="flex items-center gap-3 px-5 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition text-left">
+                <i data-lucide="file-text" class="w-4 h-4"></i> Sidang & Tanggapan
+            </button>
+            <button onclick="switchTab('ekspor')" id="nav-desk-ekspor" class="flex items-center gap-3 px-5 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition text-left">
+                <i data-lucide="download-cloud" class="w-4 h-4"></i> Preview & Unduh
+            </button>
+            <button onclick="switchTab('panduan')" id="nav-desk-panduan" class="flex items-center gap-3 px-5 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition text-left">
+                <i data-lucide="book-open" class="w-4 h-4"></i> Panduan & Kontak
+            </button>
+        </nav>
+
+        <div class="p-3.5 border-t border-slate-100 bg-slate-50 m-3 rounded-xl space-y-2">
+            <p class="text-[11px] text-slate-500 font-semibold">Ukuran Teks (Ramah Baca)</p>
+            <div class="flex gap-1.5">
+                <button onclick="changeFontSize(-1)" class="flex-1 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold hover:bg-slate-100">A-</button>
+                <button onclick="changeFontSize(0)" class="flex-1 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold hover:bg-slate-100">Normal</button>
+                <button onclick="changeFontSize(1)" class="flex-1 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold hover:bg-slate-100">A+</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <!-- Header Atas -->
+        <header class="no-print bg-persistri-800 text-white px-4 py-3 md:px-8 md:py-4 sticky top-0 z-30 shadow-md border-b-2 border-gold-400 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 md:hidden">
+                <div class="w-9 h-9 rounded-lg bg-persistri-900 border border-gold-400 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 text-gold-400" viewBox="0 0 100 100" fill="none">
+                        <polygon points="50,5 62,25 85,20 75,40 95,55 72,62 78,85 55,75 45,95 35,75 12,82 22,60 5,45 28,38 22,15 45,25" fill="currentColor"/>
+                        <circle cx="50" cy="50" r="18" fill="#14532d"/>
+                        <text x="50" y="55" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#fde047" text-anchor="middle">PI</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm leading-tight">E-Muswil Persistri</h1>
+                    <p class="text-[11px] text-gold-300">PW Jawa Barat</p>
+                </div>
+            </div>
+
+            <div class="hidden md:block">
+                <h2 id="page-title" class="font-extrabold text-lg tracking-tight">Beranda & Status Kuorum</h2>
+                <p class="text-xs text-persistri-100">Data tersimpan otomatis di perangkat Anda (Mode Interaktif CRUD)</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="manualSave()" class="inline-flex items-center gap-1.5 bg-gold-400 hover:bg-gold-300 text-persistri-900 px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Simpan</span>
+                </button>
+                <button onclick="openPreview('Laporan Lengkap E-Muswil')" class="hidden sm:inline-flex items-center gap-1.5 bg-persistri-700 hover:bg-persistri-600 border border-persistri-500 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> Preview
+                </button>
+                <div class="flex md:hidden bg-persistri-900/60 rounded-lg p-0.5">
+                    <button onclick="changeFontSize(-1)" class="px-2 py-1 text-xs font-bold">A-</button>
+                    <button onclick="changeFontSize(1)" class="px-2 py-1 text-xs font-bold">A+</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Area Halaman Dinamis -->
+        <main class="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto space-y-6 pb-28 md:pb-12">
+
+            <!-- ================= TAB 1: BERANDA ================= -->
+            <section id="view-beranda" class="space-y-6">
+                <div class="bg-gradient-to-br from-persistri-800 via-persistri-700 to-persistri-900 rounded-2xl p-6 md:p-7 text-white shadow-sm border border-persistri-600/40">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-gold-400/15 text-gold-300 border border-gold-400/30 rounded-full text-xs font-medium mb-3">
+                                <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span> Status Kehadiran: <span id="kuorum-status">KUORUM TERPENUHI</span>
+                            </span>
+                            <h3 class="text-2xl md:text-3xl font-bold tracking-tight" id="kuorum-title">24 dari 27 PD Hadir</h3>
+                            <p class="text-persistri-100/90 text-sm mt-1.5" id="kuorum-subtitle">186 Utusan & Peninjau se-Jawa Barat telah terverifikasi QR Code.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="openEditKuorum()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium px-4 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i> Edit Kuorum
+                            </button>
+                            <button onclick="switchTab('ekspor')" class="bg-gold-400 hover:bg-gold-300 text-persistri-900 font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-4 h-4"></i> Unduh Materi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistik Dinamis -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-[#dcebe2] p-4 rounded-2xl border border-[#b4d2c0] shadow-sm cursor-pointer hover:border-persistri-500 transition" onclick="switchTab('kesekretariatan')">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-persistri-800">Pimpinan Daerah</span>
+                            <i data-lucide="building-2" class="w-4 h-4 text-persistri-700"></i>
+                        </div>
+                        <p class="text-2xl font-extrabold text-persistri-900" id="stat-total-pd">0</p>
+                        <p class="text-xs text-green-700 font-medium mt-1" id="stat-sk-aktif">0 SK Aktif</p>
+                    </div>
+                    <div class="bg-[#dfeaf2] p-4 rounded-2xl border border-[#b8cfdf] shadow-sm cursor-pointer hover:border-sky-500 transition" onclick="switchTab('kesekretariatan')">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-sky-900">Total PC</span>
+                            <i data-lucide="git-branch" class="w-4 h-4 text-sky-700"></i>
+                        </div>
+                        <p class="text-2xl font-extrabold text-sky-950" id="stat-total-pc">0</p>
+                        <p class="text-xs text-sky-800 mt-1">Se-Jawa Barat</p>
+                    </div>
+                    <div class="bg-[#eae0f0] p-4 rounded-2xl border border-[#ccb8db] shadow-sm cursor-pointer hover:border-purple-500 transition" onclick="switchTab('lpj')">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-purple-900">Rata-rata LPJ</span>
+                            <i data-lucide="check-square" class="w-4 h-4 text-purple-700"></i>
+                        </div>
+                        <p class="text-2xl font-extrabold text-purple-950" id="stat-avg-lpj">0%</p>
+                        <p class="text-xs text-purple-800 font-medium mt-1" id="stat-jml-prog">0 Program</p>
+                    </div>
+                    <div class="bg-[#f4ebd3] p-4 rounded-2xl border border-[#e0cea0] shadow-sm cursor-pointer hover:border-amber-500 transition" onclick="switchTab('sidang')">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-amber-900">Tanggapan PD</span>
+                            <i data-lucide="inbox" class="w-4 h-4 text-amber-700"></i>
+                        </div>
+                        <p class="text-2xl font-extrabold text-amber-950" id="count-tanggapan">0</p>
+                        <p class="text-xs text-amber-800 font-medium mt-1">Terkoneksi ke Sidang</p>
+                    </div>
+                </div>
+
+                <!-- Agenda CRUD -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="calendar-clock" class="w-5 h-5 text-persistri-600"></i> Agenda Sidang Hari Ini
+                        </h4>
+                        <button onclick="openAgendaModal()" class="px-3 py-1.5 bg-persistri-700 hover:bg-persistri-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Agenda
+                        </button>
+                    </div>
+                    <div class="space-y-3" id="list-agenda"></div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 2: DATA KESEKRETARIATAN PD/PC ================= -->
+            <section id="view-kesekretariatan" class="hidden space-y-5">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-pd" onkeyup="renderPD()" placeholder="Cari nama PD, kode, atau ketua..." class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-persistri-500">
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="filter-sk" onchange="renderPD()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+                            <option value="Semua">Semua Status SK</option>
+                            <option value="Aktif">SK Aktif</option>
+                            <option value="Masa Perpanjangan">Masa Perpanjangan</option>
+                            <option value="Belum SK">Belum SK</option>
+                        </select>
+                        <button onclick="openPDModal()" class="px-3.5 py-2.5 bg-persistri-700 hover:bg-persistri-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah PD
+                        </button>
+                        <button onclick="exportToExcel()" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="sheet" class="w-4 h-4"></i> XLSX
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b-2 border-persistri-200 uppercase">
+                                    <th class="p-4 col-pd">Kode / PD</th>
+                                    <th class="p-4 col-ketua">Ketua PD</th>
+                                    <th class="p-4 text-center col-pc">Jml PC</th>
+                                    <th class="p-4 text-center col-anggota">Anggota</th>
+                                    <th class="p-4 text-right col-iuran">Setoran Iuran</th>
+                                    <th class="p-4 col-sk">Status SK</th>
+                                    <th class="p-4 text-right no-print col-aksi">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-pd-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 3: LPJ & KEUANGAN ================= -->
+            <section id="view-lpj" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex gap-2 overflow-x-auto pb-1" id="bidang-filters">
+                        <button onclick="filterLPJ('Semua')" class="bidang-btn active px-4 py-2 rounded-full text-xs font-semibold bg-persistri-700 text-white whitespace-nowrap">Semua Bidang</button>
+                        <button onclick="filterLPJ('Jam\'iyah')" class="bidang-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap hover:bg-slate-50">Jam'iyah</button>
+                        <button onclick="filterLPJ('Pendidikan')" class="bidang-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap hover:bg-slate-50">Pendidikan</button>
+                        <button onclick="filterLPJ('Dakwah')" class="bidang-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap hover:bg-slate-50">Dakwah</button>
+                        <button onclick="filterLPJ('Sosial')" class="bidang-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap hover:bg-slate-50">Sosial & Ekonomi</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="openLPJModal()" class="text-xs font-semibold text-white bg-persistri-700 hover:bg-persistri-800 px-3.5 py-2 rounded-full flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah LPJ
+                        </button>
+                        <button onclick="askQuickAI('Rangkum poin penting dari LPJ seluruh bidang dan keuangan', true)" class="text-xs font-semibold text-persistri-800 bg-gold-300/40 border border-gold-400 px-3.5 py-2 rounded-full flex items-center gap-1.5 hover:bg-gold-300/60">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ringkas AI
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="list-lpj"></div>
+
+                <!-- Laporan Keuangan Editable -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="wallet" class="w-5 h-5 text-persistri-600"></i> Ringkasan Laporan Keuangan (Bendahara PW)
+                        </h4>
+                        <button onclick="openKeuanganModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Angka
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-xl bg-green-50 border border-green-100">
+                            <p class="text-xs text-green-700 font-medium">Total Pemasukan</p>
+                            <p class="text-xl font-extrabold text-green-800 mt-1" id="keu-masuk">Rp 0</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-red-50 border border-red-100">
+                            <p class="text-xs text-red-700 font-medium">Total Pengeluaran</p>
+                            <p class="text-xl font-extrabold text-red-800 mt-1" id="keu-keluar">Rp 0</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-100 border border-slate-200">
+                            <p class="text-xs text-slate-600 font-medium">Saldo Akhir Kas</p>
+                            <p class="text-xl font-extrabold text-slate-800 mt-1" id="keu-saldo">Rp 0</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-persistri-700 bg-persistri-50 border border-persistri-200 rounded-xl px-3.5 py-2 mt-4">
+                        Total Setoran Iuran PD tercatat: <strong id="keu-total-iuran">Rp 0</strong> (otomatis terhitung dari tabel Data PD & PC).
+                    </p>
+                </div>
+
+                <!-- Daftar Pengurus PW (Pelapor LPJ) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="users" class="w-5 h-5 text-persistri-600"></i> Daftar Pengurus PW (Pelapor LPJ)
+                            </h4>
+                            <p class="text-xs text-slate-500 mt-0.5">Otomatis tersinkronisasi ke lembar pengesahan Laporan Akhir (Preview, PDF & DOCX).</p>
+                        </div>
+                        <button onclick="openPengurusModal()" class="px-3 py-1.5 bg-persistri-700 hover:bg-persistri-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1 no-print">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Pengurus
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="list-pengurus"></div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 4: SIDANG & TANGGAPAN (WA & EMAIL) ================= -->
+            <section id="view-sidang" class="hidden space-y-6">
+                <!-- Pengaturan Tujuan Pengiriman -->
+                <div class="bg-persistri-50 border border-persistri-200 rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-start md:items-end justify-between">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:flex-1">
+                        <div>
+                            <label class="block text-[11px] font-bold text-persistri-900 mb-1">Nomor WhatsApp Sekretariat/Sidang (awalan 62)</label>
+                            <input type="text" id="setting-wa" onchange="saveSettings()" placeholder="Contoh: 6281234567890" class="w-full px-3 py-2 bg-white border border-persistri-200 rounded-xl text-xs focus:ring-2 focus:ring-persistri-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-persistri-900 mb-1">Email Tujuan Sekretariat/Sidang</label>
+                            <input type="email" id="setting-email" onchange="saveSettings()" placeholder="Contoh: sekretariat@persistrijabar.or.id" class="w-full px-3 py-2 bg-white border border-persistri-200 rounded-xl text-xs focus:ring-2 focus:ring-persistri-500 outline-none">
+                        </div>
+                    </div>
+                    <button onclick="saveSettings(true)" class="px-4 py-2 bg-persistri-700 hover:bg-persistri-800 text-white rounded-xl text-xs font-semibold whitespace-nowrap">
+                        Simpan Tujuan
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-[#e8f0eb] rounded-2xl border border-[#c0d4c8] shadow-sm p-6">
+                        <h4 class="font-bold text-persistri-900 text-lg mb-1">Kirim Tanggapan / Usulan PD</h4>
+                        <p class="text-xs text-persistri-700 mb-5">Tersimpan di aplikasi, sekaligus siap dikirim ke WhatsApp atau Email panitia.</p>
+                        
+                        <form id="form-tanggapan" onsubmit="submitTanggapan(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Asal Pimpinan Daerah (PD)</label>
+                                <select id="input-pd" onchange="toggleManualPD()" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-persistri-500 outline-none"></select>
+                                <input type="text" id="input-pd-manual" placeholder="Ketik nama PD secara manual..." class="hidden w-full mt-2 px-3.5 py-2.5 bg-white border border-persistri-300 rounded-xl text-sm focus:ring-2 focus:ring-persistri-500 outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Bidang Terkait</label>
+                                    <select id="input-bidang" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                                        <option value="Umum / Tatib">Umum / Tatib</option>
+                                        <option value="Jam'iyah">Jam'iyah</option>
+                                        <option value="Pendidikan">Pendidikan</option>
+                                        <option value="Dakwah">Dakwah</option>
+                                        <option value="Keuangan">Keuangan</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Masukan</label>
+                                    <select id="input-jenis" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                                        <option value="Usulan Program">Usulan Program</option>
+                                        <option value="Pertanyaan">Pertanyaan</option>
+                                        <option value="Koreksi Data">Koreksi Data</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Isi Tanggapan / Usulan</label>
+                                <textarea id="input-isi" rows="4" required placeholder="Tuliskan masukan resmi PD secara singkat dan jelas..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none"></textarea>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <button type="submit" class="flex-1 bg-persistri-700 hover:bg-persistri-800 text-white font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                                    <i data-lucide="save" class="w-4 h-4"></i> Simpan ke Sidang
+                                </button>
+                                <button type="button" onclick="sendDraftWA()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i> Kirim WhatsApp
+                                </button>
+                                <button type="button" onclick="sendDraftEmail()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                                    <i data-lucide="mail" class="w-4 h-4"></i> Kirim Email
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-[#eaf0f5] rounded-2xl border border-[#c2d2e0] shadow-sm p-6">
+                        <h4 class="font-bold text-slate-800 text-lg mb-4 flex items-center justify-between">
+                            <span>Antrean Tanggapan</span>
+                            <span class="text-xs font-semibold bg-white text-persistri-800 border border-[#c2d2e0] px-2.5 py-1 rounded-full" id="badge-tanggapan">0 Masuk</span>
+                        </h4>
+                        <div class="space-y-3 max-h-[460px] overflow-y-auto pr-1" id="list-tanggapan"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 5: PREVIEW & UNDUH ================= -->
+            <section id="view-ekspor" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <h3 class="text-xl font-extrabold text-slate-800 mb-2">Pusat Preview & Unduh Dokumen</h3>
+                    <p class="text-sm text-slate-500 mb-6">Seluruh hasil perubahan/editan data Anda otomatis ikut terekspor ke dalam file PDF, Word, maupun Excel.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-persistri-100 text-persistri-700 flex items-center justify-center mb-3"><i data-lucide="eye" class="w-5 h-5"></i></div>
+                                <h4 class="font-bold text-slate-800">Preview Dokumen</h4>
+                                <p class="text-xs text-slate-500 mt-1">Lihat rekap data PD, LPJ, keuangan & tanggapan dalam satu layar.</p>
+                            </div>
+                            <button onclick="openPreview('Laporan Lengkap Muswil PW Persistri Jabar')" class="w-full py-2.5 rounded-xl bg-persistri-700 hover:bg-persistri-800 text-white text-xs font-bold">Buka Preview</button>
+                        </div>
+                        <div class="p-5 rounded-2xl border border-rose-200 bg-rose-50/50 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mb-3"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                                <h4 class="font-bold text-slate-800">Format PDF</h4>
+                                <p class="text-xs text-slate-500 mt-1">Cocok untuk dibaca di HP/tablet atau dicetak.</p>
+                            </div>
+                            <button onclick="exportToPDF()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Cetak / Simpan PDF</button>
+                        </div>
+                        <div class="p-5 rounded-2xl border border-blue-200 bg-blue-50/50 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-3"><i data-lucide="file-type" class="w-5 h-5"></i></div>
+                                <h4 class="font-bold text-slate-800">Format DOCX (Word)</h4>
+                                <p class="text-xs text-slate-500 mt-1">Unduh laporan lengkap agar mudah diedit ulang oleh panitia.</p>
+                            </div>
+                            <button onclick="exportToWord()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Unduh File Word</button>
+                        </div>
+                        <div class="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/50 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3"><i data-lucide="sheet" class="w-5 h-5"></i></div>
+                                <h4 class="font-bold text-slate-800">Format XLSX (Excel)</h4>
+                                <p class="text-xs text-slate-500 mt-1">Unduh tabel data kesekretariatan PD/PC untuk diolah di Excel.</p>
+                            </div>
+                            <button onclick="exportToExcel()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Unduh File Excel</button>
+                        </div>
+                    </div>
+
+                    <!-- Cadangkan & Pulihkan Data (JSON) -->
+                    <div class="mt-6 pt-6 border-t border-slate-200">
+                        <h4 class="text-base font-extrabold text-slate-800 mb-1 flex items-center gap-2">
+                            <i data-lucide="database-backup" class="w-5 h-5 text-persistri-700"></i> Cadangkan & Pulihkan Data (JSON)
+                        </h4>
+                        <p class="text-xs text-slate-500 mb-4">Simpan seluruh isi aplikasi ke perangkat dalam format <strong>.json</strong> untuk cadangan atau dipindahkan ke perangkat lain.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-2xl border border-persistri-200 bg-persistri-50/60 flex flex-col justify-between gap-3">
+                                <div>
+                                    <h5 class="font-bold text-sm text-persistri-900">Simpan ke Perangkat</h5>
+                                    <p class="text-xs text-slate-600 mt-1">Simpan langsung semua perubahan terbaru ke memori browser perangkat ini.</p>
+                                </div>
+                                <button onclick="manualSave()" class="w-full py-2.5 rounded-xl bg-persistri-700 hover:bg-persistri-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i data-lucide="save" class="w-4 h-4"></i> Simpan Sekarang
+                                </button>
+                            </div>
+                            <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50/60 flex flex-col justify-between gap-3">
+                                <div>
+                                    <h5 class="font-bold text-sm text-amber-900">Ekspor JSON</h5>
+                                    <p class="text-xs text-slate-600 mt-1">Unduh file cadangan lengkap (<code>.json</code>) berisi seluruh data & pengaturan.</p>
+                                </div>
+                                <button onclick="exportToJSON()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i data-lucide="file-json" class="w-4 h-4"></i> Ekspor JSON
+                                </button>
+                            </div>
+                            <div class="p-4 rounded-2xl border border-purple-200 bg-purple-50/60 flex flex-col justify-between gap-3">
+                                <div>
+                                    <h5 class="font-bold text-sm text-purple-900">Impor JSON</h5>
+                                    <p class="text-xs text-slate-600 mt-1">Pilih file cadangan <code>.json</code> untuk memulihkan seluruh data aplikasi.</p>
+                                </div>
+                                <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importFromJSON(event)">
+                                <button onclick="document.getElementById('import-json-input').click()" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i data-lucide="upload" class="w-4 h-4"></i> Impor JSON
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 6: PANDUAN & KONTAK ================= -->
+            <section id="view-panduan" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <h3 class="text-xl font-extrabold text-slate-800 mb-2 flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-5 h-5 text-persistri-700"></i> Panduan Penggunaan Aplikasi E-Muswil
+                    </h3>
+                    <p class="text-sm text-slate-500 mb-6">Petunjuk praktis bagi Utusan PD/PC, Peninjau, maupun Pimpinan Sidang PW Persistri Jawa Barat.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-[#dcebe2] border border-[#b4d2c0]">
+                            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-persistri-800 mb-2">Langkah 1</span>
+                            <h4 class="font-bold text-persistri-900">Navigasi & Mode Ramah Baca</h4>
+                            <p class="text-xs text-slate-700 mt-1 leading-relaxed">Gunakan sidebar kiri (laptop) atau menu mengambang bawah (HP). Klik <strong>A+</strong> atau <strong>A-</strong> untuk menyesuaikan ukuran huruf.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#dfeaf2] border border-[#b8cfdf]">
+                            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-sky-900 mb-2">Langkah 2</span>
+                            <h4 class="font-bold text-sky-950">Tambah, Edit & Hapus Data (CRUD)</h4>
+                            <p class="text-xs text-slate-700 mt-1 leading-relaxed">Setiap halaman (Agenda, Data PD & Setoran Iuran, LPJ, Keuangan, Pengurus, dan Tanggapan) dapat ditambah, diedit, dan dihapus langsung.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#f4ebd3] border border-[#e0cea0]">
+                            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-amber-900 mb-2">Langkah 3</span>
+                            <h4 class="font-bold text-amber-950">Simpan, Ekspor & Impor JSON</h4>
+                            <p class="text-xs text-slate-700 mt-1 leading-relaxed">Data otomatis tersimpan di perangkat. Gunakan tombol <strong>Simpan</strong> di atas atau menu <strong>Preview & Unduh</strong> untuk <strong>Ekspor/Impor JSON</strong> serta unduh <strong>PDF, DOCX, XLSX</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#eae0f0] border border-[#ccb8db]">
+                            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-purple-900 mb-2">Langkah 4</span>
+                            <h4 class="font-bold text-purple-950">Kirim WA/Email & Asisten AI</h4>
+                            <p class="text-xs text-slate-700 mt-1 leading-relaxed">Atur nomor WhatsApp & Email tujuan di menu <strong>Sidang & Tanggapan</strong>. Klik tombol bulat <strong>Tanya AI</strong> kapan saja untuk merangkum LPJ atau data PD.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer Resmi -->
+        <footer class="no-print bg-white border-t border-slate-200 py-5 px-4 text-center mb-20 md:mb-0">
+            <p class="text-xs font-semibold text-persistri-900">E-Muswil & Data Kesekretariatan PW Persistri Jawa Barat</p>
+            <p class="text-[11px] text-slate-500 mt-1">Dikembangkan oleh <span class="font-bold text-persistri-700">IFS</span> • Mode Interaktif (CRUD + WA/Email + AI)</p>
+        </footer>
+    </div>
+
+    <!-- Floating Action Button (AI Assistant) -->
+    <button onclick="toggleAIModal()" title="Tanya Asisten AI Muswil" class="no-print fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 bg-gradient-to-r from-persistri-800 to-persistri-700 hover:from-persistri-900 hover:to-persistri-800 text-gold-300 border-2 border-gold-400 shadow-xl rounded-full p-3.5 md:px-4 md:py-3 flex items-center gap-2 transition transform hover:scale-105">
+        <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <span class="hidden md:inline text-xs font-bold text-white">Tanya AI</span>
+    </button>
+
+    <!-- Floating Bottom Navigation Pill (Mobile) -->
+    <nav class="no-print floating-nav-pill md:hidden fixed bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md border border-slate-200 rounded-full shadow-2xl flex justify-around items-center p-1.5 z-50">
+        <button onclick="switchTab('beranda')" id="nav-mob-beranda" class="tab-active flex-1 flex flex-col items-center py-1.5 text-[10px] font-medium text-slate-500">
+            <i data-lucide="home" class="w-4 h-4 mb-0.5"></i> Beranda
+        </button>
+        <button onclick="switchTab('kesekretariatan')" id="nav-mob-kesekretariatan" class="flex-1 flex flex-col items-center py-1.5 text-[10px] font-medium text-slate-500">
+            <i data-lucide="map-pin" class="w-4 h-4 mb-0.5"></i> PD/PC
+        </button>
+        <button onclick="switchTab('lpj')" id="nav-mob-lpj" class="flex-1 flex flex-col items-center py-1.5 text-[10px] font-medium text-slate-500">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 mb-0.5"></i> LPJ
+        </button>
+        <button onclick="switchTab('sidang')" id="nav-mob-sidang" class="flex-1 flex flex-col items-center py-1.5 text-[10px] font-medium text-slate-500">
+            <i data-lucide="file-text" class="w-4 h-4 mb-0.5"></i> Sidang
+        </button>
+        <button onclick="switchTab('ekspor')" id="nav-mob-ekspor" class="flex-1 flex flex-col items-center py-1.5 text-[10px] font-medium text-slate-500">
+            <i data-lucide="download" class="w-4 h-4 mb-0.5"></i> Unduh
+        </button>
+        <button onclick="switchTab('panduan')" id="nav-mob-panduan" class="flex-1 flex flex-col items-center py-1.5 text-[10px] font-medium text-slate-500">
+            <i data-lucide="book-open" class="w-4 h-4 mb-0.5"></i> Panduan
+        </button>
+    </nav>
+
+    <script>
+        const STORAGE_KEY = 'emuswil_persistri_jabar_v2';
+
+        const defaultState = {
+            kuorum: { status: 'KUORUM TERPENUHI', title: '24 dari 27 PD Hadir', subtitle: '186 Utusan & Peninjau se-Jawa Barat telah terverifikasi QR Code.' },
+            settings: { wa: '6281234567890', email: 'sekretariat@persistrijabar.or.id' },
+            keuangan: { masuk: 425500000, keluar: 380200000 },
+            agenda: [
+                { waktu: '08.00 - 09.30 WIB', nama: 'Pembukaan & Sambutan PW Persistri Jabar', lokasi: 'Aula Utama', status: 'Selesai' },
+                { waktu: '09.30 - 12.00 WIB', nama: 'Sidang Pleno I: Pengesahan Tatib & Kuorum', lokasi: 'Aula Utama', status: 'Selesai' },
+                { waktu: '13.00 - 15.00 WIB', nama: 'Sidang Pleno II: Pemaparan LPJ & Keuangan', lokasi: 'Aula Utama', status: 'Sedang Berlangsung' },
+                { waktu: '15.30 - 17.00 WIB', nama: 'Sidang Komisi A, B, dan C (RPK)', lokasi: 'Ruang Komisi 1-3', status: 'Akan Datang' },
+            ],
+            pd: [
+                { id: 'PD-GRT', nama: 'PD Persistri Kab. Garut', ketua: 'Hj. Siti Aminah', pc: 38, anggota: 4250, iuran: 15000000, sk: 'Aktif' },
+                { id: 'PD-BDG-K', nama: 'PD Persistri Kota Bandung', ketua: 'Hj. Rahmawati, S.Pd', pc: 28, anggota: 3820, iuran: 14500000, sk: 'Aktif' },
+                { id: 'PD-BDG-B', nama: 'PD Persistri Kab. Bandung', ketua: 'Hj. Nurlaelawati', pc: 29, anggota: 3100, iuran: 12000000, sk: 'Aktif' },
+                { id: 'PD-TSM-K', nama: 'PD Persistri Kota Tasikmalaya', ketua: 'Hj. Euis Kurnia', pc: 10, anggota: 1450, iuran: 6500000, sk: 'Aktif' },
+                { id: 'PD-CMS', nama: 'PD Persistri Kab. Ciamis', ketua: 'Hj. Yayah Rokayah', pc: 15, anggota: 1620, iuran: 5000000, sk: 'Masa Perpanjangan' },
+                { id: 'PD-BGR-K', nama: 'PD Persistri Kota Bogor', ketua: 'Hj. Dewi Sartika', pc: 6, anggota: 890, iuran: 4000000, sk: 'Aktif' },
+            ],
+            pengurus: [
+                { nama: 'Hj. Dra. Titin Suryani', jabatan: 'Ketua PW Persistri Jabar', bidang: 'Umum' },
+                { nama: 'Hj. Lina Marlina, S.Ag', jabatan: 'Sekretaris PW', bidang: 'Kesekretariatan' },
+                { nama: 'Hj. Imas Masitoh, S.E', jabatan: 'Bendahara PW', bidang: 'Keuangan' },
+            ],
+            lpj: [
+                { bidang: "Jam'iyah", judul: 'Digitalisasi Database Anggota PD/PC', status: 'Terlaksana Sebagian', persen: 75, hasil: '18 dari 27 PD sudah menyerahkan data lengkap dalam format digital.' },
+                { bidang: "Pendidikan", judul: 'Pelatihan Kurikulum PAUD/RA Terpadu', status: 'Terlaksana', persen: 100, hasil: 'Diikuti oleh 150 guru PAUD/RA di 3 zona (Priangan, Bandung, Bodebek).' },
+                { bidang: "Dakwah", judul: 'Kaderisasi Muballighah Tingkat Wilayah', status: 'Terlaksana', persen: 90, hasil: 'Melahirkan 45 muballighah muda yang siap bertugas di daerah.' },
+                { bidang: "Sosial", judul: 'Bakti Sosial & Kesehatan Jemaah', status: 'Terlaksana', persen: 85, hasil: 'Terselenggara di 12 titik daerah binaan dengan 1.200 penerima manfaat.' },
+            ],
+            tanggapan: [
+                { pd: 'PD Persistri Kab. Garut', bidang: "Jam'iyah", jenis: 'Usulan Program', isi: 'Mohon disediakan pelatihan admin PD khusus untuk pengisian aplikasi data kesekretariatan.', status: 'Menunggu' },
+                { pd: 'PD Persistri Kota Bandung', bidang: 'Keuangan', jenis: 'Pertanyaan', isi: 'Mohon penjelasan rincian saldo akhir untuk pos bantuan operasional cabang.', status: 'Dibacakan' },
+            ]
+        };
+
+        let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultState));
+        let currentBidangFilter = 'Semua';
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+        }
+
+        function manualSave() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            showToast('Seluruh data berhasil disimpan di perangkat Anda!');
+        }
+
+        function exportToJSON() {
+            const jsonStr = JSON.stringify(state, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = URL.createObjectURL(blob);
+            a.download = `Backup_EMuswil_Persistri_Jabar_${dateStr}.json`;
+            a.click();
+            showToast('File cadangan JSON berhasil diunduh!');
+        }
+
+        function importFromJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported || typeof imported !== 'object' || !Array.isArray(imported.pd)) {
+                        showToast('Format file JSON tidak sesuai dengan struktur E-Muswil.');
+                        return;
+                    }
+                    state = imported;
+                    saveState();
+                    showToast('Data berhasil dipulihkan dari file JSON!');
+                } catch (err) {
+                    showToast('Gagal membaca file JSON. Pastikan file tidak rusak.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        window.onload = () => {
+            renderAll();
+            lucide.createIcons();
+        };
+
+        function renderAll() {
+            renderKuorum();
+            renderAgenda();
+            renderPD();
+            renderLPJ(currentBidangFilter);
+            renderKeuangan();
+            renderPengurus();
+            renderTanggapan();
+            loadSettingsToUI();
+            updateStats();
+            lucide.createIcons();
+        }
+
+        function updateStats() {
+            const totalPD = state.pd.length;
+            const skAktif = state.pd.filter(p => p.sk === 'Aktif').length;
+            const totalPC = state.pd.reduce((sum, p) => sum + Number(p.pc || 0), 0);
+            const avgLPJ = state.lpj.length ? Math.round(state.lpj.reduce((sum, l) => sum + Number(l.persen || 0), 0) / state.lpj.length) : 0;
+
+            document.getElementById('stat-total-pd').innerText = totalPD;
+            document.getElementById('stat-sk-aktif').innerText = `${skAktif} SK Aktif`;
+            document.getElementById('stat-total-pc').innerText = totalPC;
+            document.getElementById('stat-avg-lpj').innerText = `${avgLPJ}%`;
+            document.getElementById('stat-jml-prog').innerText = `${state.lpj.length} Program`;
+        }
+
+        function loadSettingsToUI() {
+            document.getElementById('setting-wa').value = state.settings.wa || '';
+            document.getElementById('setting-email').value = state.settings.email || '';
+            const selectPD = document.getElementById('input-pd');
+            if (selectPD) {
+                const currentVal = selectPD.value;
+                selectPD.innerHTML = `<option value="">-- Pilih Pimpinan Daerah (PD) --</option>` +
+                    state.pd.map(p => `<option value="${p.nama}">${p.nama}</option>`).join('') +
+                    `<option value="__manual__">+ PD Lainnya (Ketik Manual)</option>`;
+                if (currentVal) selectPD.value = currentVal;
+            }
+        }
+
+        function toggleManualPD() {
+            const selectPD = document.getElementById('input-pd');
+            const manualInput = document.getElementById('input-pd-manual');
+            if (selectPD.value === '__manual__') {
+                manualInput.classList.remove('hidden');
+                manualInput.required = true;
+                manualInput.focus();
+            } else {
+                manualInput.classList.add('hidden');
+                manualInput.required = false;
+                manualInput.value = '';
+            }
+        }
+
+        function getSelectedPDValue() {
+            const selectPD = document.getElementById('input-pd');
+            if (selectPD.value === '__manual__') {
+                return document.getElementById('input-pd-manual').value.trim();
+            }
+            return selectPD.value.trim();
+        }
+
+        function saveSettings(showMsg = false) {
+            state.settings.wa = document.getElementById('setting-wa').value.trim();
+            state.settings.email = document.getElementById('setting-email').value.trim();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (showMsg) showToast('Nomor WhatsApp & Email tujuan tersimpan!');
+        }
+
+        // ====== MODAL CRUD HELPER ======
+        function openCrudModal(title, htmlFields, onSubmit) {
+            document.getElementById('crud-title').innerText = title;
+            const form = document.getElementById('crud-form');
+            form.innerHTML = htmlFields + `
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeCrudModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-persistri-700 hover:bg-persistri-800 text-white text-xs font-semibold">Simpan</button>
+                </div>`;
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                onSubmit(new FormData(form));
+                closeCrudModal();
+                saveState();
+            };
+            document.getElementById('modal-crud').classList.remove('hidden');
+        }
+        function closeCrudModal() { document.getElementById('modal-crud').classList.add('hidden'); }
+
+        // ====== KUORUM ======
+        function renderKuorum() {
+            document.getElementById('kuorum-status').innerText = state.kuorum.status;
+            document.getElementById('kuorum-title').innerText = state.kuorum.title;
+            document.getElementById('kuorum-subtitle').innerText = state.kuorum.subtitle;
+        }
+        function openEditKuorum() {
+            openCrudModal('Edit Status Kuorum', `
+                <div><label class="text-xs font-semibold">Status</label><input name="status" value="${state.kuorum.status}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Judul Kehadiran</label><input name="title" value="${state.kuorum.title}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Keterangan</label><input name="subtitle" value="${state.kuorum.subtitle}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+            `, (fd) => {
+                state.kuorum = { status: fd.get('status'), title: fd.get('title'), subtitle: fd.get('subtitle') };
+                showToast('Status kuorum diperbarui!');
+            });
+        }
+
+        // ====== AGENDA CRUD ======
+        function renderAgenda() {
+            const container = document.getElementById('list-agenda');
+            container.innerHTML = state.agenda.map((item, idx) => {
+                let badgeClass = 'bg-slate-100 text-slate-600';
+                if (item.status === 'Sedang Berlangsung') badgeClass = 'bg-green-100 text-green-700 font-semibold';
+                if (item.status === 'Selesai') badgeClass = 'bg-slate-100 text-slate-400';
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl border ${item.status === 'Sedang Berlangsung' ? 'border-persistri-500 bg-persistri-50/40' : 'border-slate-100 bg-slate-50/50'} gap-2">
+                        <div>
+                            <p class="text-xs font-semibold text-persistri-700">${item.waktu} • ${item.lokasi}</p>
+                            <p class="font-medium text-sm text-slate-800 mt-0.5">${item.nama}</p>
+                        </div>
+                        <div class="flex items-center gap-2 self-start sm:self-center">
+                            <span class="text-xs px-2.5 py-1 rounded-full ${badgeClass}">${item.status}</span>
+                            <button onclick="openAgendaModal(${idx})" class="p-1.5 text-slate-500 hover:text-persistri-700 no-print" title="Edit"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteAgenda(${idx})" class="p-1.5 text-slate-400 hover:text-rose-600 no-print" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+        function openAgendaModal(idx = null) {
+            const item = idx !== null ? state.agenda[idx] : { waktu: '', nama: '', lokasi: 'Aula Utama', status: 'Akan Datang' };
+            openCrudModal(idx !== null ? 'Edit Agenda Sidang' : 'Tambah Agenda Sidang', `
+                <div><label class="text-xs font-semibold">Waktu</label><input name="waktu" value="${item.waktu}" placeholder="08.00 - 10.00 WIB" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Nama Sesi / Agenda</label><input name="nama" value="${item.nama}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Lokasi</label><input name="lokasi" value="${item.lokasi}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Status</label>
+                    <select name="status" class="w-full mt-1 px-3 py-2 border rounded-xl text-xs">
+                        ${['Akan Datang', 'Sedang Berlangsung', 'Selesai'].map(s => `<option ${item.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                </div>
+            `, (fd) => {
+                const obj = { waktu: fd.get('waktu'), nama: fd.get('nama'), lokasi: fd.get('lokasi'), status: fd.get('status') };
+                if (idx !== null) state.agenda[idx] = obj; else state.agenda.push(obj);
+                showToast('Agenda sidang tersimpan!');
+            });
+        }
+        function deleteAgenda(idx) {
+            if (!confirm('Hapus agenda ini?')) return;
+            state.agenda.splice(idx, 1); saveState(); showToast('Agenda dihapus.');
+        }
+
+        // ====== PD CRUD ======
+        function renderPD() {
+            const query = document.getElementById('search-pd').value.toLowerCase();
+            const filterSk = document.getElementById('filter-sk').value;
+            const tbody = document.getElementById('table-pd-body');
+
+            const filtered = state.pd.map((pd, idx) => ({ ...pd, idx })).filter(pd => {
+                const matchText = pd.nama.toLowerCase().includes(query) || pd.ketua.toLowerCase().includes(query) || pd.id.toLowerCase().includes(query);
+                const matchSk = filterSk === 'Semua' || pd.sk === filterSk;
+                return matchText && matchSk;
+            });
+
+            tbody.innerHTML = filtered.map(pd => `
+                <tr class="transition">
+                    <td class="p-4 col-pd"><p class="font-semibold text-slate-800">${pd.nama}</p><p class="text-xs text-slate-500">${pd.id}</p></td>
+                    <td class="p-4 text-slate-700 col-ketua">${pd.ketua}</td>
+                    <td class="p-4 text-center font-semibold col-pc">${pd.pc}</td>
+                    <td class="p-4 text-center font-semibold col-anggota">${Number(pd.anggota).toLocaleString('id-ID')}</td>
+                    <td class="p-4 text-right font-bold text-persistri-800 col-iuran whitespace-nowrap">${formatRupiah(pd.iuran || 0)}</td>
+                    <td class="p-4 col-sk"><span class="text-xs px-2.5 py-1 rounded-full font-semibold ${pd.sk === 'Aktif' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">${pd.sk}</span></td>
+                    <td class="p-4 text-right whitespace-nowrap no-print col-aksi">
+                        <button onclick="openPDModal(${pd.idx})" class="p-1.5 text-slate-600 hover:text-persistri-700" title="Edit"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                        <button onclick="deletePD(${pd.idx})" class="p-1.5 text-slate-500 hover:text-rose-600" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>`).join('');
+            lucide.createIcons();
+        }
+        function openPDModal(idx = null) {
+            const p = idx !== null ? state.pd[idx] : { id: '', nama: '', ketua: '', pc: 0, anggota: 0, iuran: 0, sk: 'Aktif' };
+            openCrudModal(idx !== null ? 'Edit Data PD' : 'Tambah Data PD Baru', `
+                <div><label class="text-xs font-semibold">Kode PD</label><input name="id" value="${p.id}" placeholder="Contoh: PD-SMD" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Nama PD</label><input name="nama" value="${p.nama}" placeholder="PD Persistri Kab. Sumedang" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Nama Ketua PD</label><input name="ketua" value="${p.ketua}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="text-xs font-semibold">Jumlah PC</label><input name="pc" type="number" value="${p.pc}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                    <div><label class="text-xs font-semibold">Jumlah Anggota</label><input name="anggota" type="number" value="${p.anggota}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                </div>
+                <div><label class="text-xs font-semibold">Nominal Setoran Iuran (Rp)</label><input name="iuran" type="number" value="${p.iuran || 0}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Status SK</label>
+                    <select name="sk" class="w-full mt-1 px-3 py-2 border rounded-xl text-xs">
+                        ${['Aktif', 'Masa Perpanjangan', 'Belum SK'].map(s => `<option ${p.sk === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                </div>
+            `, (fd) => {
+                const obj = { id: fd.get('id'), nama: fd.get('nama'), ketua: fd.get('ketua'), pc: Number(fd.get('pc')), anggota: Number(fd.get('anggota')), iuran: Number(fd.get('iuran')), sk: fd.get('sk') };
+                if (idx !== null) state.pd[idx] = obj; else state.pd.push(obj);
+                showToast('Data PD & setoran iuran berhasil disimpan!');
+            });
+        }
+        function deletePD(idx) {
+            if (!confirm('Hapus data PD ini?')) return;
+            state.pd.splice(idx, 1); saveState(); showToast('Data PD dihapus.');
+        }
+
+        // ====== LPJ & KEUANGAN CRUD ======
+        function filterLPJ(bidang) {
+            currentBidangFilter = bidang;
+            document.querySelectorAll('.bidang-btn').forEach(btn => {
+                if (btn.innerText.includes(bidang) || (bidang === 'Semua' && btn.innerText.includes('Semua'))) {
+                    btn.className = 'bidang-btn active px-4 py-2 rounded-full text-xs font-semibold bg-persistri-700 text-white whitespace-nowrap';
+                } else {
+                    btn.className = 'bidang-btn px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap hover:bg-slate-50';
+                }
+            });
+            renderLPJ(bidang);
+        }
+        function renderLPJ(bidang) {
+            const container = document.getElementById('list-lpj');
+            const filtered = state.lpj.map((l, idx) => ({ ...l, idx })).filter(i => bidang === 'Semua' || i.bidang === bidang);
+            const bidangStyles = {
+                "Jam'iyah": 'bg-[#dcebe2] border-[#b4d2c0]',
+                'Pendidikan': 'bg-[#dfeaf2] border-[#b8cfdf]',
+                'Dakwah': 'bg-[#eae0f0] border-[#ccb8db]',
+                'Sosial': 'bg-[#f4ebd3] border-[#e0cea0]'
+            };
+            container.innerHTML = filtered.map(item => `
+                <div class="${bidangStyles[item.bidang] || 'bg-white border-slate-200'} p-5 rounded-2xl border shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-semibold text-persistri-800 bg-white/80 px-2.5 py-1 rounded-lg border border-black/5">${item.bidang}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-semibold ${item.persen === 100 ? 'text-green-800' : 'text-amber-800'}">${item.status}</span>
+                                <button onclick="openLPJModal(${item.idx})" class="p-1 text-slate-600 hover:text-persistri-800 no-print" title="Edit"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                                <button onclick="deleteLPJ(${item.idx})" class="p-1 text-slate-600 hover:text-rose-700 no-print" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-slate-900">${item.judul}</h4>
+                        <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">${item.hasil}</p>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1"><span class="text-slate-600">Capaian</span><span class="text-persistri-900">${item.persen}%</span></div>
+                        <div class="w-full bg-white/70 h-2.5 rounded-full overflow-hidden"><div class="bg-persistri-700 h-full rounded-full" style="width: ${item.persen}%"></div></div>
+                    </div>
+                </div>`).join('');
+            lucide.createIcons();
+        }
+        function openLPJModal(idx = null) {
+            const l = idx !== null ? state.lpj[idx] : { bidang: "Jam'iyah", judul: '', status: 'Terlaksana', persen: 100, hasil: '' };
+            openCrudModal(idx !== null ? 'Edit Program LPJ' : 'Tambah Program LPJ', `
+                <div><label class="text-xs font-semibold">Bidang</label>
+                    <select name="bidang" class="w-full mt-1 px-3 py-2 border rounded-xl text-xs">
+                        ${["Jam'iyah", 'Pendidikan', 'Dakwah', 'Sosial'].map(b => `<option ${l.bidang === b ? 'selected' : ''}>${b}</option>`).join('')}
+                    </select>
+                </div>
+                <div><label class="text-xs font-semibold">Judul Program</label><input name="judul" value="${l.judul}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="text-xs font-semibold">Status</label>
+                        <select name="status" class="w-full mt-1 px-3 py-2 border rounded-xl text-xs">
+                            ${['Terlaksana', 'Terlaksana Sebagian', 'Belum Terlaksana'].map(s => `<option ${l.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div><label class="text-xs font-semibold">Capaian (%)</label><input name="persen" type="number" min="0" max="100" value="${l.persen}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                </div>
+                <div><label class="text-xs font-semibold">Ringkasan Hasil</label><textarea name="hasil" rows="3" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs">${l.hasil}</textarea></div>
+            `, (fd) => {
+                const obj = { bidang: fd.get('bidang'), judul: fd.get('judul'), status: fd.get('status'), persen: Number(fd.get('persen')), hasil: fd.get('hasil') };
+                if (idx !== null) state.lpj[idx] = obj; else state.lpj.push(obj);
+                showToast('Program LPJ berhasil disimpan!');
+            });
+        }
+        function deleteLPJ(idx) {
+            if (!confirm('Hapus program LPJ ini?')) return;
+            state.lpj.splice(idx, 1); saveState(); showToast('Program LPJ dihapus.');
+        }
+
+        function formatRupiah(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+        function renderKeuangan() {
+            const totalIuran = state.pd.reduce((sum, p) => sum + Number(p.iuran || 0), 0);
+            const saldo = Number(state.keuangan.masuk) - Number(state.keuangan.keluar);
+            document.getElementById('keu-masuk').innerText = formatRupiah(state.keuangan.masuk);
+            document.getElementById('keu-keluar').innerText = formatRupiah(state.keuangan.keluar);
+            document.getElementById('keu-saldo').innerText = formatRupiah(saldo);
+            const iuranEl = document.getElementById('keu-total-iuran');
+            if (iuranEl) iuranEl.innerText = formatRupiah(totalIuran);
+        }
+
+        // ====== PENGURUS PW (PELAPOR LPJ) CRUD ======
+        function renderPengurus() {
+            if (!state.pengurus) state.pengurus = JSON.parse(JSON.stringify(defaultState.pengurus));
+            const container = document.getElementById('list-pengurus');
+            if (!container) return;
+            container.innerHTML = state.pengurus.map((pg, idx) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-sm text-slate-800">${pg.nama}</p>
+                        <p class="text-xs font-semibold text-persistri-700">${pg.jabatan}</p>
+                        <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-persistri-100 text-persistri-800">${pg.bidang}</span>
+                    </div>
+                    <div class="flex gap-1 no-print">
+                        <button onclick="openPengurusModal(${idx})" class="p-1 text-slate-400 hover:text-persistri-700" title="Edit"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="deletePengurus(${idx})" class="p-1 text-slate-400 hover:text-rose-600" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>`).join('');
+            lucide.createIcons();
+        }
+        function openPengurusModal(idx = null) {
+            if (!state.pengurus) state.pengurus = [];
+            const pg = idx !== null ? state.pengurus[idx] : { nama: '', jabatan: '', bidang: 'Umum' };
+            openCrudModal(idx !== null ? 'Edit Pengurus PW' : 'Tambah Pengurus PW', `
+                <div><label class="text-xs font-semibold">Nama Lengkap</label><input name="nama" value="${pg.nama}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Jabatan</label><input name="jabatan" value="${pg.jabatan}" placeholder="Contoh: Ketua Bidang Dakwah" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Bidang</label><input name="bidang" value="${pg.bidang}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+            `, (fd) => {
+                const obj = { nama: fd.get('nama'), jabatan: fd.get('jabatan'), bidang: fd.get('bidang') };
+                if (idx !== null) state.pengurus[idx] = obj; else state.pengurus.push(obj);
+                showToast('Daftar pengurus berhasil diperbarui!');
+            });
+        }
+        function deletePengurus(idx) {
+            if (!confirm('Hapus nama pengurus ini?')) return;
+            state.pengurus.splice(idx, 1); saveState(); showToast('Pengurus dihapus.');
+        }
+        function openKeuanganModal() {
+            openCrudModal('Edit Ringkasan Keuangan', `
+                <div><label class="text-xs font-semibold">Total Pemasukan (Rp)</label><input name="masuk" type="number" value="${state.keuangan.masuk}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+                <div><label class="text-xs font-semibold">Total Pengeluaran (Rp)</label><input name="keluar" type="number" value="${state.keuangan.keluar}" required class="w-full mt-1 px-3 py-2 border rounded-xl text-xs"></div>
+            `, (fd) => {
+                state.keuangan = { masuk: Number(fd.get('masuk')), keluar: Number(fd.get('keluar')) };
+                showToast('Laporan keuangan diperbarui!');
+            });
+        }
+
+        // ====== TANGGAPAN, WA & EMAIL ======
+        function renderTanggapan() {
+            const container = document.getElementById('list-tanggapan');
+            document.getElementById('count-tanggapan').innerText = state.tanggapan.length;
+            document.getElementById('badge-tanggapan').innerText = `${state.tanggapan.length} Masuk`;
+
+            container.innerHTML = state.tanggapan.map((t, idx) => `
+                <div class="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-sm text-slate-800">${t.pd}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="cycleTanggapanStatus(${idx})" title="Klik untuk ubah status" class="text-[11px] font-medium px-2 py-0.5 rounded-full ${t.status === 'Menunggu' ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'}">${t.status}</button>
+                            <button onclick="deleteTanggapan(${idx})" class="p-1 text-slate-400 hover:text-rose-600 no-print" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium">${t.bidang} • ${t.jenis}</p>
+                    <p class="text-sm text-slate-700 leading-relaxed">"${t.isi}"</p>
+                </div>`).join('');
+            lucide.createIcons();
+        }
+        function cycleTanggapanStatus(idx) {
+            const cur = state.tanggapan[idx].status;
+            state.tanggapan[idx].status = cur === 'Menunggu' ? 'Dibacakan' : (cur === 'Dibacakan' ? 'Selesai' : 'Menunggu');
+            saveState();
+        }
+        function deleteTanggapan(idx) {
+            if (!confirm('Hapus tanggapan ini?')) return;
+            state.tanggapan.splice(idx, 1); saveState(); showToast('Tanggapan dihapus.');
+        }
+        function submitTanggapan(e) {
+            e.preventDefault();
+            const pd = getSelectedPDValue();
+            if (!pd) { showToast('Silakan pilih atau ketik Asal Pimpinan Daerah (PD).'); return; }
+            const bidang = document.getElementById('input-bidang').value;
+            const jenis = document.getElementById('input-jenis').value;
+            const isi = document.getElementById('input-isi').value.trim();
+            state.tanggapan.unshift({ pd, bidang, jenis, isi, status: 'Menunggu' });
+            saveState();
+            document.getElementById('form-tanggapan').reset();
+            toggleManualPD();
+            showToast(`Tanggapan dari ${pd} berhasil disimpan!`);
+        }
+        function getDraftText() {
+            const pd = getSelectedPDValue() || '(Belum dipilih)';
+            const bidang = document.getElementById('input-bidang').value;
+            const jenis = document.getElementById('input-jenis').value;
+            const isi = document.getElementById('input-isi').value.trim();
+            if (!isi) { showToast('Isi tanggapan terlebih dahulu.'); return null; }
+            return `Assalamu'alaikum.\nTanggapan E-Muswil PW Persistri Jabar\nAsal PD: ${pd}\nBidang: ${bidang}\nJenis: ${jenis}\n\nIsi:\n${isi}`;
+        }
+        function sendDraftWA() {
+            const text = getDraftText();
+            if (!text) return;
+            const wa = (state.settings.wa || '').replace(/[^0-9]/g, '');
+            if (!wa) { showToast('Silakan isi Nomor WhatsApp tujuan terlebih dahulu.'); return; }
+            window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+        function sendDraftEmail() {
+            const text = getDraftText();
+            if (!text) return;
+            const email = state.settings.email || '';
+            if (!email) { showToast('Silakan isi Email tujuan terlebih dahulu.'); return; }
+            const subject = `Tanggapan Muswil - ${getSelectedPDValue() || 'PD Persistri'}`;
+            window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+        }
+
+        // ====== NAVIGASI, TOAST & UKURAN TEKS ======
+        function switchTab(tabId) {
+            const tabs = ['beranda', 'kesekretariatan', 'lpj', 'sidang', 'ekspor', 'panduan'];
+            const titles = {
+                beranda: 'Beranda & Status Kuorum',
+                kesekretariatan: 'Data Kesekretariatan PD & PC',
+                lpj: 'Laporan Pertanggungjawaban (LPJ)',
+                sidang: 'Persidangan, WA & Email',
+                ekspor: 'Pusat Preview & Unduh Dokumen',
+                panduan: 'Panduan & Pengaturan Data'
+            };
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`nav-desk-${t}`)?.classList.remove('tab-active');
+                document.getElementById(`nav-mob-${t}`)?.classList.remove('tab-active');
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`nav-desk-${tabId}`)?.classList.add('tab-active');
+            document.getElementById(`nav-mob-${tabId}`)?.classList.add('tab-active');
+            document.getElementById('page-title').innerText = titles[tabId];
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        let currentFontScale = 16;
+        function changeFontSize(delta) {
+            if (delta === 0) currentFontScale = 16;
+            else currentFontScale = Math.min(20, Math.max(14, currentFontScale + delta));
+            document.documentElement.style.fontSize = `${currentFontScale}px`;
+            showToast(delta === 0 ? 'Ukuran teks normal' : `Ukuran teks: ${currentFontScale}px`);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // ====== PREVIEW & EKSPOR ======
+        function buildReportHTML() {
+            const saldo = Number(state.keuangan.masuk) - Number(state.keuangan.keluar);
+            return `
+                <div style="font-family: 'Inter', Arial, sans-serif; color: #1e293b; line-height: 1.5;">
+                    <div style="text-align: center; border-bottom: 2px solid #1f3d2d; padding-bottom: 10px; margin-bottom: 16px;">
+                        <h2 style="margin: 0; color: #1f3d2d; font-size: 18px;">LAPORAN E-MUSWIL PW PERSISTRI JAWA BARAT</h2>
+                        <p style="margin: 4px 0 0; font-size: 12px; color: #475569;">Status Kuorum: ${state.kuorum.status} (${state.kuorum.title})</p>
+                    </div>
+                    <h3>1. Data Kesekretariatan PD & Setoran Iuran</h3>
+                    <table border="1" cellpadding="6" cellspacing="0" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                        <tr style="background: #dcfce7;"><th>Kode</th><th>Nama PD</th><th>Ketua</th><th>Jml PC</th><th>Anggota</th><th>Setoran Iuran</th><th>Status SK</th></tr>
+                        ${state.pd.map(p => `<tr><td>${p.id}</td><td>${p.nama}</td><td>${p.ketua}</td><td>${p.pc}</td><td>${p.anggota}</td><td>${formatRupiah(p.iuran || 0)}</td><td>${p.sk}</td></tr>`).join('')}
+                    </table>
+                    <h3 style="margin-top: 16px;">2. Ringkasan Capaian LPJ</h3>
+                    <ul style="font-size: 12px;">${state.lpj.map(l => `<li><strong>${l.bidang} - ${l.judul}</strong> (${l.persen}%): ${l.hasil}</li>`).join('')}</ul>
+                    <h3 style="margin-top: 16px;">3. Ringkasan Keuangan Bendahara</h3>
+                    <p style="font-size: 12px;">Pemasukan: ${formatRupiah(state.keuangan.masuk)} | Pengeluaran: ${formatRupiah(state.keuangan.keluar)} | Saldo Akhir: ${formatRupiah(saldo)}</p>
+                    <p style="font-size: 12px;">Total Setoran Iuran PD: <strong>${formatRupiah(state.pd.reduce((s, p) => s + Number(p.iuran || 0), 0))}</strong></p>
+                    <h3 style="margin-top: 16px;">4. Antrean Tanggapan PD (${state.tanggapan.length})</h3>
+                    <ul style="font-size: 12px;">${state.tanggapan.map(t => `<li><strong>${t.pd} (${t.bidang}):</strong> "${t.isi}" [${t.status}]</li>`).join('')}</ul>
+                    <h3 style="margin-top: 20px;">5. Daftar Pengurus PW (Pelapor & Pengesah Laporan)</h3>
+                    <table border="1" cellpadding="6" cellspacing="0" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                        <tr style="background: #f1f5f9;"><th>Nama Pengurus</th><th>Jabatan</th><th>Bidang</th><th>Tanda Tangan</th></tr>
+                        ${(state.pengurus || []).map(pg => `<tr><td>${pg.nama}</td><td>${pg.jabatan}</td><td>${pg.bidang}</td><td style="height:36px;"></td></tr>`).join('')}
+                    </table>
+                </div>`;
+        }
+        function openPreview(title) {
+            document.getElementById('preview-title').innerText = title;
+            document.getElementById('preview-content').innerHTML = buildReportHTML();
+            document.getElementById('modal-preview').classList.remove('hidden');
+        }
+        function closePreview() { document.getElementById('modal-preview').classList.add('hidden'); }
+        function exportToPDF() { closePreview(); showToast('Membuka dialog Cetak / PDF...'); setTimeout(() => window.print(), 300); }
+        function exportToWord() {
+            const htmlContent = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body>${buildReportHTML()}</body></html>`;
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Laporan_EMuswil_Persistri_Jabar.doc'; a.click();
+            showToast('Dokumen Word (.doc) berhasil diunduh!');
+        }
+
+        function exportToExcel() {
+            const headers = ['Kode PD', 'Nama PD', 'Ketua PD', 'Jumlah PC', 'Jumlah Anggota', 'Setoran Iuran (Rp)', 'Status SK'];
+            const rows = state.pd.map(p => [p.id, `"${p.nama}"`, `"${p.ketua}"`, p.pc, p.anggota, p.iuran || 0, p.sk]);
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Data_PD_Persistri_Jabar.csv'; a.click();
+            showToast('Data Excel (.csv) berhasil diunduh!');
+        }
+
+        // ====== ASISTEN AI MUSWIL ======
+        function toggleAIModal() {
+            document.getElementById('modal-ai').classList.toggle('hidden');
+            lucide.createIcons();
+        }
+        function askQuickAI(promptText, openModalFirst = false) {
+            if (openModalFirst) document.getElementById('modal-ai').classList.remove('hidden');
+            document.getElementById('ai-input').value = promptText;
+            handleAISubmit(new Event('submit'));
+        }
+        function appendChatMessage(role, text) {
+            const box = document.getElementById('ai-chat-history');
+            const div = document.createElement('div');
+            div.className = role === 'user'
+                ? 'bg-persistri-700 text-white p-3 rounded-xl text-xs ml-8 self-end shadow-sm'
+                : 'bg-white border border-slate-200 text-slate-700 p-3.5 rounded-xl text-xs mr-4 leading-relaxed shadow-sm whitespace-pre-line';
+            div.innerText = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function buildLocalAIReply(query) {
+            const q = query.toLowerCase();
+            const saldo = Number(state.keuangan.masuk) - Number(state.keuangan.keluar);
+            const totalPD = state.pd.length;
+            const skAktif = state.pd.filter(p => p.sk === 'Aktif').length;
+            const skPerlu = state.pd.filter(p => p.sk !== 'Aktif');
+            const avgLPJ = state.lpj.length ? Math.round(state.lpj.reduce((s, l) => s + Number(l.persen || 0), 0) / state.lpj.length) : 0;
+
+            if (q.includes('lpj') || q.includes('program') || q.includes('bidang') || q.includes('rangkum')) {
+                const list = state.lpj.map(l => `• ${l.bidang} - ${l.judul}: ${l.persen}% (${l.status})\n  Hasil: ${l.hasil}`).join('\n');
+                return `Berikut ringkasan data LPJ saat ini (rata-rata capaian ${avgLPJ}% dari ${state.lpj.length} program):\n\n${list}\n\nKeuangan: Pemasukan ${formatRupiah(state.keuangan.masuk)}, Pengeluaran ${formatRupiah(state.keuangan.keluar)}, Saldo Akhir ${formatRupiah(saldo)}.`;
+            }
+            if (q.includes('pd') || q.includes('sk') || q.includes('daerah') || q.includes('pc')) {
+                const perluText = skPerlu.length ? skPerlu.map(p => `• ${p.nama} (${p.sk})`).join('\n') : '• Semua PD berstatus SK Aktif.';
+                return `Ringkasan Data Kesekretariatan PD & PC:\n• Total PD terdaftar: ${totalPD} (${skAktif} SK Aktif)\n• Total PC: ${state.pd.reduce((s, p) => s + Number(p.pc || 0), 0)}\n\nPD yang perlu perhatian SK:\n${perluText}`;
+            }
+            if (q.includes('uang') || q.includes('kas') || q.includes('saldo') || q.includes('bendahara')) {
+                return `Ringkasan Laporan Keuangan (Bendahara PW):\n• Total Pemasukan: ${formatRupiah(state.keuangan.masuk)}\n• Total Pengeluaran: ${formatRupiah(state.keuangan.keluar)}\n• Saldo Akhir Kas: ${formatRupiah(saldo)}`;
+            }
+            if (q.includes('draf') || q.includes('usul') || q.includes('rekomendasi')) {
+                return `Contoh Draf Usulan Program Bidang Pendidikan:\n"Mengusulkan pelatihan literasi digital & manajemen administrasi bagi pengurus PD/PC serta pendidik PAUD/RA se-Jawa Barat secara berkala per zona untuk memperkuat tata kelola jam'iyah."`;
+            }
+            return `Ringkasan E-Muswil PW Persistri Jabar:\n• Total PD: ${totalPD} (${skAktif} SK Aktif)\n• Program LPJ: ${state.lpj.length} (rata-rata ${avgLPJ}%)\n• Saldo Kas: ${formatRupiah(saldo)}\n• Tanggapan masuk: ${state.tanggapan.length}\n\nSilakan tanyakan lebih spesifik tentang "LPJ", "Data PD", "Keuangan", atau "Draf Usulan".`;
+        }
+
+        async function handleAISubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('ai-input');
+            const query = input.value.trim();
+            if (!query) return;
+            input.value = '';
+            appendChatMessage('user', query);
+
+            const loadingId = 'ai-loading-' + Date.now();
+            const box = document.getElementById('ai-chat-history');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = loadingId;
+            loadingDiv.className = 'bg-white border border-slate-200 text-slate-500 p-3 rounded-xl text-xs mr-8 italic';
+            loadingDiv.innerText = 'Menganalisis data terbaru E-Muswil...';
+            box.appendChild(loadingDiv);
+            box.scrollTop = box.scrollHeight;
+
+            const contextData = `Data PD: ${JSON.stringify(state.pd)}\nData LPJ: ${JSON.stringify(state.lpj)}\nKeuangan: Masuk ${state.keuangan.masuk}, Keluar ${state.keuangan.keluar}\nTanggapan: ${JSON.stringify(state.tanggapan)}`;
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`;
+                const res = await fetch(apiUrl, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `${contextData}\n\nPertanyaan: ${query}` }] }],
+                        systemInstruction: { parts: [{ text: "Anda adalah Asisten AI resmi Muswil PW Persistri Jawa Barat. Jawab ramah, santun, dan ringkas berdasarkan data terbaru yang diberikan." }] }
+                    })
+                });
+                const result = await res.json();
+                const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                document.getElementById(loadingId)?.remove();
+                appendChatMessage('ai', reply ? reply : buildLocalAIReply(query));
+            } catch (err) {
+                document.getElementById(loadingId)?.remove();
+                appendChatMessage('ai', buildLocalAIReply(query));
+            }
+        }
+    </script>
+</body>
+</html>
